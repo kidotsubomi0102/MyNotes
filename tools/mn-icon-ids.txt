@@ -1,0 +1,6 @@
+com.yinji.my:mipmap/mynotes_launcher = 0x7f030001
+com.yinji.my:drawable/mynotes_logo = 0x7f020010
+com.yinji.my:drawable/mynotes_foreground = 0x7f020011
+com.yinji.my:drawable/mynotes_monochrome = 0x7f020012
+com.yinji.my:drawable/mynotes_notification = 0x7f020013
+com.yinji.my:drawable/ic_sync = 0x7f02000c

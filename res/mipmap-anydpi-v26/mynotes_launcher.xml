@@ -1,0 +1,4 @@
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@color/orbit" />
+    <foreground android:drawable="@drawable/mynotes_foreground" />
+</adaptive-icon>

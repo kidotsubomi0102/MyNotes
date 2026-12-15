@@ -1,0 +1,9 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- System themed icons use only the alpha mask of the MN letters. -->
+    <path android:fillColor="#FFFFFFFF"
+        android:pathData="M28,36 H36 L42,60 L49,36 H56 V38 Q53,38 53,41 V66 Q53,69 56,69 V71 H45 V69 Q48,69 48,66 V45 L41,71 H39.5 L33,45 V66 Q33,69 36,69 V71 H27 V69 Q30,69 30,66 V41 Q30,38 28,38 Z" />
+    <path android:fillColor="#FFFFFFFF"
+        android:pathData="M57,36 H64 L75,60 V41 Q75,38 72,38 V36 H81 V38 Q78,38 78,41 V71 H75 L62,44 V66 Q62,69 65,69 V71 H56 V69 Q59,69 59,66 V41 Q59,38 57,38 Z" />
+</vector>

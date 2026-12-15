@@ -1,0 +1,14 @@
+<resources>
+    <color name="orbit">#31356E</color>
+    <color name="page">#F8F8FF</color>
+    <color name="panel">#FFFFFF</color>
+    <color name="field">#F0F1FC</color>
+    <color name="ink">#1C1E36</color>
+    <color name="muted">#53566F</color>
+    <color name="edge">#DBDDEF</color>
+    <color name="accent">#5154B4</color>
+    <color name="on_accent">#FFFFFF</color>
+    <color name="tonal">#E2E4FF</color>
+    <color name="on_tonal">#323579</color>
+    <color name="hint">#646782</color>
+</resources>

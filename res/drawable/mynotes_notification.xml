@@ -1,0 +1,19 @@
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- SystemUI tints the small icon. Keep the halo faint so the letters stay separate. -->
+    <item android:width="24dp" android:height="24dp" android:gravity="fill">
+        <bitmap android:src="@drawable/mynotes_logo" android:gravity="fill"
+            android:filter="true" android:alpha="0.20" />
+    </item>
+    <!-- Thicken the original hairlines and crossbar for status-bar sizes. -->
+    <item android:gravity="fill">
+        <vector android:width="24dp" android:height="24dp"
+            android:viewportWidth="1024" android:viewportHeight="1024">
+            <path android:fillColor="#FFFFFFFF"
+                android:pathData="M112,224 H253 L342,528 L426,224 H535 V254 Q512,258 512,302 V695 Q512,733 535,738 V768 H385 V738 Q432,734 432,695 V388 L350,771 H310 L224,412 V691 Q224,734 257,738 V768 H116 V738 Q159,733 159,691 V302 Q159,259 112,254 Z" />
+            <path android:fillColor="#FFFFFFFF"
+                android:pathData="M553,224 H646 L793,560 V311 Q793,261 751,255 V224 H899 V255 Q854,259 854,307 V768 H792 L624,401 V691 Q624,734 664,738 V768 H551 V738 Q569,734 569,691 V309 Q569,262 553,254 Z" />
+            <path android:fillColor="#FFFFFFFF" android:fillAlpha="0.82"
+                android:pathData="M138,484 H853 V472 H908 V529 H853 V516 H138 Z" />
+        </vector>
+    </item>
+</layer-list>
