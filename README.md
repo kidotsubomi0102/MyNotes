@@ -53,9 +53,8 @@ MyNotes 为个人用于导出 Bang Dream! Our Notes 用户数据文件进行二�
 
 同步后的能力：
 
-- **导出存档快照**：`MYrecord-日期.json`，schema 为 `haneoka-game-save-v1`（与 `1.json` 同构）。
-- **导出抽卡记录**：`MYgacha-日期.json`，schema 为 `haneoka-gacha-history-v1`
-  （与 `haneoka-gacha-global-hmt.json` 同构），按 `resourceType/resourceId` 映射卡面/角色。
+- **导出存档快照**：`MYrecord-日期.json`。
+- **导出抽卡记录**：`MYgacha-日期.json`。
 - 导出同时写入用户选择的位置，并在 `Android/data/com.yinji.my/files/export/` 留一份副本。
 - 状态卡显示「昵称（玩家 ID）」；含乐曲/任务完成次数、抽卡记录等完整字段。
 
@@ -66,63 +65,26 @@ MyNotes 为个人用于导出 Bang Dream! Our Notes 用户数据文件进行二�
 ```
 MyNotes/
 ├── AndroidManifest.xml        应用清单（版本 1.0.0，内部版本码 8）
-├── build.sh                   一键构建脚本（自包含，见第 3 节）
+├── build.sh                   一键构建脚本（自包含）
 ├── debug.keystore             调试签名
 ├── src/com/yinji/my/          国服全部 Java 源码
 │   ├── MainActivity.java      界面 + 三种同步方式 + 导出
 │   ├── Api.java / Pb.java / PbOut.java   国服 gRPC 协议与解析
 │   ├── GsLogin.java           邮箱 SDK 登录
 │   ├── Db.java / Box.java / Gacha.java / Catalog.java   存储与数据模型
-│   ├── SaveExport.java        导出为 haneoka JSON
 │   ├── Adb*.java / Pair*.java 无线调试配对与日志读取、通知内输入
 │   └── Net.java
 ├── src/io/github/muntashirakon/...   adb 配对用的 SPAKE2 / Ed25519 / X25519 依赖源码
 ├── libs/                      运行依赖 jar（okhttp / okio / kotlin / conscrypt）
 ├── jniLibs/                   conscrypt native so（4 种 ABI）
 ├── assets/catalog.json        卡池/角色映射目录
-├── sdk/                       精简构建工具链（离线可用，见第 3 节）
+├── sdk/                       精简构建工具链（离线可用）
 ├── tools/build_catalog.py     重新生成 catalog.json 的脚本
 ├── res/drawable-nodpi/mynotes_logo.png    桌面和应用内共用的 MN 图标
 └── MyNotes1.0.0.apk          已构建好的可安装 APK
 ```
 
-**已彻底移除**（相对旧版）：`JpApi / JpDb / JpGrpc / JpLogin / JpProbe / JpRoute` 六个日服类、
-日服 UI 卡片、引继码登录、日服日志目录、VPN 出口探测、`yinji_jp.db`、
-所有 `bushiroad` / `bang-dream-on.jp` 端点与文案。编译产物中已验证无任何日服残留。
-
----
-
-## 3. 构建 / 二次修改
-
-源码包**自带精简 SDK**（`sdk/`，约 47 MB），离线即可构建，不依赖原本的 `tools/sdk` 路径。
-只需本机有 **JDK 17+** 和 **Python 3**：
-
-```bash
-cd MyNotes
-bash build.sh          # Windows Git Bash
-```
-
-产物：`MyNotes1.0.0.apk`。脚本会自动：
-1. aapt2 链接资源 → 2. javac 编译（`-source/-target 8`）→ 3. d8 转 dex →
-4. 打入 dex + 4 种 ABI 的 so → 5. zipalign + apksigner 签名。
-
-常见二次修改点：
-
-| 想改什么 | 改哪里 |
-|---|---|
-| 界面文案 / 布局 / 按钮顺序 | `src/com/yinji/my/MainActivity.java` 的 `onCreate()` |
-| 导出 JSON 字段与 schema | `src/com/yinji/my/SaveExport.java` |
-| 卡池/角色映射 | `assets/catalog.json`（用 `tools/build_catalog.py` 重新生成） |
-| 登录 / 网络协议 | `GsLogin.java` / `Api.java` / `Pb.java` |
-| 应用名 / 版本 / 权限 | `AndroidManifest.xml` |
-| 签名 | 替换 `debug.keystore` 并改 `build.sh` 末尾的签名参数 |
-
-JDK 探测顺序：脚本优先找 JDK 17（自动跳过环境里的 Java 8），找不到会用 `$JAVA_HOME`。
-若自动探测失败，手动 `export JAVA_HOME=/path/to/jdk-17` 再运行。
-
----
-
-## 4. 安装与使用
+## 3. 安装与使用
 
 1. 把 `MyNotes1.0.0.apk` 传到手机安装（首次需允许「安装未知来源」）。
 2. 在 MyNotes 点「配对无线调试」，按需允许通知。请确认「无线调试配对」通知类别已开启。
@@ -134,11 +96,3 @@ JDK 探测顺序：脚本优先找 JDK 17（自动跳过环境里的 Java 8）�
 
 > 需要电脑的场景：本版三种同步方式均**不需要电脑**。仅当你想把电脑 ADB 密钥导入手机
 > （免配对授权）或导出后用数据线取文件时才会用到电脑，属可选。
-
----
-
-## 5. 说明
-
-- 导出格式严格对齐 haneoka：存档 `haneoka-game-save-v1`，抽卡 `haneoka-gacha-history-v1`。
-- 时间统一 UTC；`prizeId/poolId/productId` 为字符串，数值/布尔保持原生类型。
-- 本版仅国服。日服相关功能已整体剥离，如后续要恢复，请从备份的旧版源码单独移植。
