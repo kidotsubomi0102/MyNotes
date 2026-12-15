@@ -18,6 +18,8 @@ import android.os.Looper;
 import android.text.InputType;
 import android.view.View;
 import android.widget.Button;
+import android.widget.CheckBox;
+import android.widget.CompoundButton;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
@@ -36,6 +38,8 @@ public class MainActivity extends Activity {
 
     private static final String APPEARANCE = "appearance";
     private static final String DARK_MODE = "dark_mode";
+    private static final String NOTICE = "notice";
+    private static final String NOTICE_ACCEPTED = "accepted_v1";
     private ImageButton themeButton;
     private boolean changingTheme;
     private TextView status, detail;
@@ -344,7 +348,86 @@ public class MainActivity extends Activity {
         setContentView(scroll);
         refresh();
         restoreThemeDraft();
-        handlePairIntent(getIntent());
+        if (noticeAccepted()) {
+            handlePairIntent(getIntent());
+        } else {
+            showNoticeDialog();
+        }
+    }
+
+    private boolean noticeAccepted() {
+        return getSharedPreferences(NOTICE, MODE_PRIVATE).getBoolean(NOTICE_ACCEPTED, false);
+    }
+
+    /** 首次启动（或未同意过本版公告）时弹出使用告示，勾选同意后方可使用，之后不再显示。 */
+    private void showNoticeDialog() {
+        final String[] paragraphs = {
+            "MyNotes为个人用于导出 Bang Dream! Our Notes 用户数据文件进行二次分析的项目",
+            "本项目是一个本地运行的只读导出工具，目的是让使用者将自己账号下已经存在于设备本地的游戏数据，导出为结构化文件（JSON 等格式），以便进行个人层面的统计、归档或二次分析。",
+            "项目不提供任何以下功能：修改游戏数据、生成虚假记录、绕过游戏正常流程、干扰其他玩家、向任何远端服务器上传或共享使用者的账号数据。",
+            "本工具只用于读取使用者本人设备上、属于使用者本人账号的已存数据，输出到使用者自己指定的本地路径。",
+            "本项目与任何运营方，官方无关联，未获其授权或认可。",
+            "使用者需要了解本项目不能保证运营方不会对任何读取游戏本地文件的行为采取进一步解释或措施。使用本工具的风险由使用者自行判断和承担。",
+            "使用者需遵循仅用于个人学习、技术研究或对自己账号数据的归档分析，不得用于商业目的。不得将本工具用于任何影响游戏公平性的场景。使用者应自行确认其使用行为符合所在地法律法规以及游戏的服务条款。",
+            "本项目的作者与贡献者不对因使用本工具而产生的任何直接或间接后果承担责任，包括但不限于账号处罚、数据丢失、设备损坏或法律争议。本项目按“现状”提供，不作任何明示或默示的担保。该项目将由AI开发程序与运营。"
+        };
+        StringBuilder body = new StringBuilder();
+        for (int i = 0; i < paragraphs.length; i++) {
+            if (i > 0) body.append("\n\n");
+            body.append(paragraphs[i]);
+        }
+
+        LinearLayout box = stack();
+        int pad = dp(22);
+        box.setPadding(pad, dp(18), pad, dp(4));
+        TextView title = heading("使用公告", 19);
+        box.addView(title);
+        String version = "1.0.1";
+        try {
+            version = getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+        } catch (android.content.pm.PackageManager.NameNotFoundException ignored) { }
+        TextView sub = text(getString(R.string.app_name) + " · " + version, 12, MUTED);
+        sub.setPadding(0, dp(4), 0, dp(10));
+        box.addView(sub);
+
+        ScrollView sv = new ScrollView(this);
+        TextView msg = text(body.toString(), 14, TEXT);
+        msg.setTextIsSelectable(false);
+        msg.setLineSpacing(dp(4), 1f);
+        sv.addView(msg, new ScrollView.LayoutParams(-1, -2));
+        int screenH = getResources().getDisplayMetrics().heightPixels;
+        int h = Math.min(dp(360), Math.max(dp(110), screenH - dp(235)));
+        box.addView(sv, new LinearLayout.LayoutParams(-1, h));
+
+        CheckBox agree = new CheckBox(this);
+        agree.setText("我已阅读、理解并同意上述全部内容。如果你不接受上述任何一条，请勿使用。");
+        agree.setTextSize(14);
+        agree.setTextColor(TEXT);
+        agree.setLineSpacing(dp(3), 1f);
+        agree.setPadding(dp(4), dp(10), 0, dp(6));
+        agree.setButtonTintList(android.content.res.ColorStateList.valueOf(ACCENT));
+        box.addView(agree);
+
+        AlertDialog.Builder b = new AlertDialog.Builder(this)
+                .setView(box)
+                .setCancelable(false)
+                .setPositiveButton("同意并继续", (d, w) -> {
+                    getSharedPreferences(NOTICE, MODE_PRIVATE).edit().putBoolean(NOTICE_ACCEPTED, true).apply();
+                    handlePairIntent(getIntent());
+                })
+                .setNegativeButton("退出", (d, w) -> finish());
+        AlertDialog dialog = b.create();
+        dialog.setCanceledOnTouchOutside(false);
+        dialog.show();
+        final Button ok = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
+        ok.setEnabled(false);
+        ok.setAlpha(.38f);
+        agree.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            @Override public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
+                ok.setEnabled(isChecked);
+                ok.setAlpha(isChecked ? 1f : .38f);
+            }
+        });
     }
 
     private String versionLabel() {
