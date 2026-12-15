@@ -6,6 +6,8 @@ import android.widget.ImageView;
 import android.graphics.Typeface;
 import android.view.Gravity;
 import android.app.AlertDialog;
+import android.app.Dialog;
+import android.graphics.drawable.ColorDrawable;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -376,58 +378,103 @@ public class MainActivity extends Activity {
             if (i > 0) body.append("\n\n");
             body.append(paragraphs[i]);
         }
-
-        LinearLayout box = stack();
-        int pad = dp(22);
-        box.setPadding(pad, dp(18), pad, dp(4));
-        TextView title = heading("使用公告", 19);
-        box.addView(title);
         String version = "1.0.1";
         try {
             version = getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
         } catch (android.content.pm.PackageManager.NameNotFoundException ignored) { }
-        TextView sub = text(getString(R.string.app_name) + " · " + version, 12, MUTED);
-        sub.setPadding(0, dp(4), 0, dp(10));
-        box.addView(sub);
+
+        final Dialog dialog = new Dialog(this);
+        dialog.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE);
+        dialog.setCancelable(false);
+        dialog.setCanceledOnTouchOutside(false);
+
+        LinearLayout card = stack();
+        card.setBackground(round(CARD, 26, EDGE));
+        card.setPadding(dp(20), dp(18), dp(20), dp(18));
+
+        LinearLayout header = row();
+        header.addView(icon(R.drawable.mynotes_logo, 0), new LinearLayout.LayoutParams(dp(40), dp(40)));
+        LinearLayout titles = stack();
+        titles.setPadding(dp(10), 0, 0, 0);
+        titles.addView(heading("使用公告", 19));
+        titles.addView(text(getString(R.string.app_name) + " · " + version + " · 使用前请阅读", 12, MUTED));
+        header.addView(titles, weight());
+        card.addView(header);
 
         ScrollView sv = new ScrollView(this);
+        sv.setBackground(round(FIELD, 16, 0));
+        sv.setFillViewport(true);
         TextView msg = text(body.toString(), 14, TEXT);
         msg.setTextIsSelectable(false);
         msg.setLineSpacing(dp(4), 1f);
+        msg.setPadding(dp(14), dp(12), dp(14), dp(12));
         sv.addView(msg, new ScrollView.LayoutParams(-1, -2));
         int screenH = getResources().getDisplayMetrics().heightPixels;
-        int h = Math.min(dp(360), Math.max(dp(110), screenH - dp(235)));
-        box.addView(sv, new LinearLayout.LayoutParams(-1, h));
+        int bodyH = Math.min(dp(330), Math.max(dp(72), screenH - dp(290)));
+        LinearLayout.LayoutParams svLp = new LinearLayout.LayoutParams(-1, bodyH);
+        svLp.topMargin = dp(12);
+        card.addView(sv, svLp);
 
         CheckBox agree = new CheckBox(this);
         agree.setText("我已阅读、理解并同意上述全部内容。如果你不接受上述任何一条，请勿使用。");
         agree.setTextSize(14);
         agree.setTextColor(TEXT);
         agree.setLineSpacing(dp(3), 1f);
-        agree.setPadding(dp(4), dp(10), 0, dp(6));
+        agree.setPadding(dp(12), dp(11), dp(12), dp(11));
+        agree.setBackground(ripple(TONAL, 16));
         agree.setButtonTintList(android.content.res.ColorStateList.valueOf(ACCENT));
-        box.addView(agree);
+        LinearLayout.LayoutParams agLp = new LinearLayout.LayoutParams(-1, -2);
+        agLp.topMargin = dp(12);
+        card.addView(agree, agLp);
 
-        AlertDialog.Builder b = new AlertDialog.Builder(this)
-                .setView(box)
-                .setCancelable(false)
-                .setPositiveButton("同意并继续", (d, w) -> {
-                    getSharedPreferences(NOTICE, MODE_PRIVATE).edit().putBoolean(NOTICE_ACCEPTED, true).apply();
-                    handlePairIntent(getIntent());
-                })
-                .setNegativeButton("退出", (d, w) -> finish());
-        AlertDialog dialog = b.create();
-        dialog.setCanceledOnTouchOutside(false);
-        dialog.show();
-        final Button ok = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
+        LinearLayout buttons = row();
+        Button cancel = button("退出", FIELD, MUTED);
+        cancel.setBackground(ripple(FIELD, 26));
+        cancel.setOnClickListener(v -> {
+            dialog.dismiss();
+            finish();
+        });
+        final Button ok = primary("同意并继续");
         ok.setEnabled(false);
         ok.setAlpha(.38f);
+        ok.setOnClickListener(v -> {
+            if (!agree.isChecked()) return;
+            getSharedPreferences(NOTICE, MODE_PRIVATE).edit().putBoolean(NOTICE_ACCEPTED, true).apply();
+            dialog.dismiss();
+            handlePairIntent(getIntent());
+        });
+        LinearLayout.LayoutParams cLp = weight();
+        cLp.height = dp(48);
+        buttons.addView(cancel, cLp);
+        LinearLayout.LayoutParams oLp = weight();
+        oLp.height = dp(48);
+        oLp.setMarginStart(dp(10));
+        buttons.addView(ok, oLp);
+        LinearLayout.LayoutParams btLp = new LinearLayout.LayoutParams(-1, -2);
+        btLp.topMargin = dp(14);
+        card.addView(buttons, btLp);
+
         agree.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
             @Override public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
                 ok.setEnabled(isChecked);
                 ok.setAlpha(isChecked ? 1f : .38f);
             }
         });
+
+        dialog.setContentView(card);
+        android.view.Window w = dialog.getWindow();
+        if (w != null) {
+            w.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+            w.addFlags(android.view.WindowManager.LayoutParams.FLAG_DIM_BEHIND);
+            android.view.WindowManager.LayoutParams lp = w.getAttributes();
+            lp.dimAmount = .55f;
+            w.setAttributes(lp);
+        }
+        dialog.show();
+        if (w != null) {
+            int width = Math.min(getResources().getDisplayMetrics().widthPixels - dp(40), dp(440));
+            w.setLayout(width, android.view.WindowManager.LayoutParams.WRAP_CONTENT);
+        }
     }
 
     private String versionLabel() {
