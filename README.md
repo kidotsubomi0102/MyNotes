@@ -1,4 +1,4 @@
-# MN · MyNotes 1.0.0 国服版
+# MN · MyNotes 1.0.0
 
 BanG Dream! Our Notes 档案同步与导出工具。本项目简称 **MN**（MyNotes）。
 
@@ -67,9 +67,9 @@ MyNotes/
 ├── AndroidManifest.xml        应用清单（版本 1.0.0，内部版本码 8）
 ├── build.sh                   一键构建脚本（自包含）
 ├── debug.keystore             调试签名
-├── src/com/yinji/my/          国服全部 Java 源码
+├── src/com/yinji/my/          全部 Java 源码
 │   ├── MainActivity.java      界面 + 三种同步方式 + 导出
-│   ├── Api.java / Pb.java / PbOut.java   国服 gRPC 协议与解析
+│   ├── Api.java / Pb.java / PbOut.java   gRPC 协议与解析
 │   ├── GsLogin.java           邮箱 SDK 登录
 │   ├── Db.java / Box.java / Gacha.java / Catalog.java   存储与数据模型
 │   ├── Adb*.java / Pair*.java 无线调试配对与日志读取、通知内输入
